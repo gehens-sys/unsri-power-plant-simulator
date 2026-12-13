@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+numpy
+scipy
+pandas
+matplotlib
+plotly
+sqlalchemy
+pydantic
+websockets
+python-multipart
+reportlab
