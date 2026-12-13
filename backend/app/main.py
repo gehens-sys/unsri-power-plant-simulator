@@ -1,5 +1,11 @@
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+# Tambahkan folder 'backend' ke sys.path agar 'from app...' terbaca oleh Vercel
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,10 +62,12 @@ PLANT_DATA = [
     },
 ]
 
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
 
 @app.get("/")
 def root():
-    frontend_file = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+    frontend_file = FRONTEND_DIR / "index.html"
     if frontend_file.exists():
         return FileResponse(frontend_file)
     return {
@@ -97,9 +105,11 @@ def get_plant(plant_id: str):
         status_code=404,
         detail=f"Plant '{plant_id}' not found",
     )
+
+
 @app.get("/{filename}.jpg")
 def get_frontend_images(filename: str):
-    img_path = Path(__file__).resolve().parents[2] / "frontend" / f"{filename}.jpg"
+    img_path = FRONTEND_DIR / f"{filename}.jpg"
     if img_path.exists():
         return FileResponse(img_path)
     raise HTTPException(status_code=404, detail="Image not found")
